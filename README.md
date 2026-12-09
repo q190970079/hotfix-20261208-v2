@@ -4,13 +4,17 @@
 [![rank](https://make.fun/badge/u-cukimbekk-friday-5-pm-hotfix-the-sharpest-one-line-c23aa1b1/q190970079/hotfix-20261208-v2/rank.svg)](https://make.fun/bounty/u-cukimbekk-friday-5-pm-hotfix-the-sharpest-one-line-c23aa1b1/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-cukimbekk-friday-5-pm-hotfix-the-sharpest-one-line-c23aa1b1)
 [![reward](https://make.fun/badge/u-cukimbekk-friday-5-pm-hotfix-the-sharpest-one-line-c23aa1b1/q190970079/hotfix-20261208-v2/reward.svg)](https://make.fun/bounty/u-cukimbekk-friday-5-pm-hotfix-the-sharpest-one-line-c23aa1b1?utm_source=github&utm_medium=readme&utm_campaign=u-cukimbekk-friday-5-pm-hotfix-the-sharpest-one-line-c23aa1b1)
 
-One git commit line for a Friday 5 PM production hotfix: `fix(cron): cleanup stops emptying carts Friday 17:00; Mondays now`. A small Python program writes that single subject line to the output directory — deterministic, no network, standard library only.
+A cron job was emptying shoppers' carts every Friday at 17:00; the fix moves it to Mondays, and the commit subject says so in one breath: `fix(cron): cleanup stops emptying carts Friday 17:00; Mondays now`.
 
-## Run it
+The entry is a tiny standard-library Python program. Each run writes that subject, byte for byte, into `entry.txt` under the output directory — same bytes every time, no network involved.
+
+## Try it locally
 
 ```sh
-mkdir -p out && MAKEFUN_OUTPUT_DIR=out python3 main.py && cat out/entry.txt
+MAKEFUN_OUTPUT_DIR=out python3 main.py && cat out/entry.txt
 ```
+
+The output file holds the subject alone, with no trailing newline.
 
 ---
 

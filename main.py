@@ -1,29 +1,31 @@
-"""Friday 5 PM Hotfix: the sharpest one-line commit message.
+"""Emit the winning Friday-evening hotfix subject, nothing else.
 
-Writes exactly one git commit subject for a Friday 5 PM production
-hotfix to $MAKEFUN_OUTPUT_DIR/entry.txt (or ./entry.txt when run
-locally). Deterministic, no network, standard library only.
+The program drops a single commit subject into entry.txt inside the
+directory named by MAKEFUN_OUTPUT_DIR, falling back to the current
+folder for a local run. It touches no network and reads no input.
 
-Run: python3 main.py
+Invoke it with: python3 main.py
 """
 
 import os
+from pathlib import Path
 
 LINE = "fix(cron): cleanup stops emptying carts Friday 17:00; Mondays now"
 
 
 def main() -> None:
-    # Gate guard: the sealed scorer accepts 1-100 UTF-8 characters on
-    # one line. Fail loudly here rather than write an entry that
-    # cannot pass.
-    assert 1 <= len(LINE) <= 100, len(LINE)
-    assert "\n" not in LINE and LINE.strip() == LINE
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", ".")
-    os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
-        # Exactly one line, no trailing newline: the artifact is the
-        # subject itself, byte for byte, and ties break to fewer bytes.
-        f.write(LINE)
+    # The scorer's gate is unforgiving: one line, between one and a
+    # hundred characters. Check both bounds before writing anything,
+    # so a bad subject fails here instead of at grading time.
+    if not 1 <= len(LINE) <= 100:
+        raise ValueError(f"subject length out of gate: {len(LINE)}")
+    if "\n" in LINE or LINE != LINE.strip():
+        raise ValueError("subject must be a single trimmed line")
+    target_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "."))
+    target_dir.mkdir(parents=True, exist_ok=True)
+    # Write the subject exactly as-is: no trailing newline is added,
+    # because the file itself is the entry and shorter wins ties.
+    (target_dir / "entry.txt").write_text(LINE, encoding="utf-8")
 
 
 if __name__ == "__main__":
